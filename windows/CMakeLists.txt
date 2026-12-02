@@ -1,0 +1,11 @@
+cmake_minimum_required(VERSION 3.15)
+project(techpie_native_plugin LANGUAGES CXX)
+if(CMAKE_GENERATOR_PLATFORM MATCHES "^[Aa][Rr][Mm]64$")
+  set(folder windows-arm64)
+elseif(CMAKE_GENERATOR_PLATFORM STREQUAL "x64" OR CMAKE_SYSTEM_PROCESSOR MATCHES "^(AMD64|x86_64)$")
+  set(folder windows-x64)
+else()
+  message(FATAL_ERROR "Unsupported native plugin architecture: ${CMAKE_GENERATOR_PLATFORM}")
+endif()
+set(techpie_native_plugin_bundled_libraries
+  "${CMAKE_CURRENT_LIST_DIR}/../binaries/${folder}/techpie_ecard_auth.dll" PARENT_SCOPE)

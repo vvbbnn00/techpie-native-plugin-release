@@ -1,0 +1,7 @@
+{
+  "name": "techpie_native_plugin",
+  "description": "Native platform support for the TechPie app.",
+  "version": "0.1.0",
+  "main": "index.ets",
+  "dependencies": { "@ohos/flutter_ohos": "file:libs/flutter.har" }
+}

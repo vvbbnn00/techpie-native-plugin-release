@@ -1,0 +1,14 @@
+group 'club.geekpie.techpie_native_plugin'
+version '1.0'
+
+apply plugin: 'com.android.library'
+
+android {
+    namespace 'club.geekpie.techpie_native_plugin'
+    compileSdk 36
+    defaultConfig { minSdk 24 }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}

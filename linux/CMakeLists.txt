@@ -1,0 +1,12 @@
+cmake_minimum_required(VERSION 3.15)
+project(techpie_native_plugin LANGUAGES CXX)
+string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" arch)
+if(arch MATCHES "^(aarch64|arm64)$")
+  set(folder linux-arm64)
+elseif(arch MATCHES "^(x86_64|amd64)$")
+  set(folder linux-x64)
+else()
+  message(FATAL_ERROR "Unsupported native plugin architecture: ${arch}")
+endif()
+set(techpie_native_plugin_bundled_libraries
+  "${CMAKE_CURRENT_LIST_DIR}/../binaries/${folder}/libtechpie_ecard_auth.so" PARENT_SCOPE)

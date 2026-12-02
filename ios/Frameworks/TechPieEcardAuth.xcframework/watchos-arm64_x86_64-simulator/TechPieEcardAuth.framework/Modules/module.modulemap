@@ -1,0 +1,4 @@
+framework module TechPieEcardAuth {
+  umbrella header "techpie_ecard.h"
+  export *
+}
