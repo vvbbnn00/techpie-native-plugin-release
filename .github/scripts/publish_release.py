@@ -57,7 +57,7 @@ def assets(tag, metadata, out):
 
     package = out / f"techpie_native_plugin-{tag.removeprefix('v')}.tar.gz"
     subprocess.run(["git", "archive", "--format=tar.gz", "--prefix=techpie_native_plugin/",
-                    "-o", str(package), tag, "--", *files], check=True)
+                    "-o", str(package), "HEAD", "--", *files], check=True)
     paths = [package, manifest]
     for target, binary in binary_paths(metadata["targets"]):
         archive = out / f"{target}.tar.gz"
@@ -69,14 +69,29 @@ def assets(tag, metadata, out):
     return paths
 
 
-def main():
-    tag = os.environ["GITHUB_REF_NAME"]
-    repo = os.environ["GITHUB_REPOSITORY"]
-    if os.environ["GITHUB_REF_TYPE"] != "tag" or not re.fullmatch(
-            r"v?(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-rc\.[1-9]\d*)?", tag):
+def tag_metadata(repo, tag):
+    if not re.fullmatch(r"v?(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-rc\.[1-9]\d*)?", tag):
         raise ValueError("Run this workflow on a published version tag")
-    metadata = json.loads(subprocess.check_output(
-        ["git", "for-each-ref", "--format=%(contents)", f"refs/tags/{tag}"], text=True))
+    # Actions can check the event out at its peeled commit. Read the original
+    # annotated tag from GitHub and verify it names the package being archived.
+    ref = json.loads(subprocess.check_output(["gh", "api", f"repos/{repo}/git/ref/tags/{tag}"], text=True))["object"]
+    if ref["type"] != "tag":
+        raise ValueError("Expected an annotated distribution tag")
+    annotation = json.loads(subprocess.check_output(["gh", "api", f"repos/{repo}/git/tags/{ref['sha']}"], text=True))
+    if annotation["tag"] != tag or annotation["object"]["type"] != "commit":
+        raise ValueError("Invalid binary release tag")
+    return json.loads(annotation["message"]), annotation["object"]["sha"]
+
+
+def main():
+    tag = os.environ["RELEASE_TAG"]
+    repo = os.environ["GITHUB_REPOSITORY"]
+    metadata, commit = tag_metadata(repo, tag)
+    if os.environ["GITHUB_EVENT_NAME"] == "push":
+        head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+        if commit != head:
+            raise ValueError("The remote tag changed after the push")
+    subprocess.run(["git", "switch", "--quiet", "--detach", commit], check=True)
     with tempfile.TemporaryDirectory() as work:
         out = Path(work)
         files = assets(tag, metadata, out)

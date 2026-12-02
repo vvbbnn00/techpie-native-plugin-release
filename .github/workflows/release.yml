@@ -3,11 +3,16 @@ on:
   push:
     tags: ['v*', '[0-9]*']
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Published binary tag to release or resume
+        required: true
+        type: string
 
 permissions:
   contents: write
 concurrency:
-  group: binary-release-${{ github.ref }}
+  group: binary-release-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -21,4 +26,8 @@ jobs:
       - name: Publish the package and platform archives
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 .github/scripts/publish_release.py
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          cp .github/scripts/publish_release.py "$RUNNER_TEMP/publish_release.py"
+          python3 "$RUNNER_TEMP/publish_release.py"
