@@ -28,7 +28,8 @@ TechPie Native Plugin 为 TechPie app 提供原生功能支持。这个包包含
 - 移动端（Android / iOS / watchOS / OHOS）：传入 `SYSTEM`。各端行为如下：
   - Android：调用系统 `ProxySelector`
   - OHOS：读取系统 HTTP 代理
-  - iOS / watchOS：使用 `URLSession` 的系统线路
+  - iOS：通过 CFNetwork 解析系统代理，使用插件内置的 Mbed TLS
+  - watchOS：使用 `URLSession` 的系统线路
 
 ## 证书校验与日志
 

@@ -1,7 +1,7 @@
 name: techpie_native_plugin
 description: Native platform support for the TechPie app.
 homepage: https://github.com/vvbbnn00/techpie-native-plugin-release
-version: 0.1.0
+version: 0.1.1
 publish_to: none
 environment:
   sdk: '>=3.6.2 <4.0.0'
