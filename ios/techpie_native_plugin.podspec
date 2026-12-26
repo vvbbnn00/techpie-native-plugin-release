@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name = 'techpie_native_plugin'
-  s.version = '0.1.1'
+  s.version = '0.1.2'
   s.summary = 'Native platform support for the TechPie app.'
   s.homepage = 'https://github.com/vvbbnn00/techpie-native-plugin-release'
   s.author = 'TechPie'
